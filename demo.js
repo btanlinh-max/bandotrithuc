@@ -1,6 +1,6 @@
 /* Bản dùng thử: chạy toàn bộ trên trình duyệt, dữ liệu mẫu lưu trong máy này (localStorage). */
 var Demo = (function () {
-  var KEY = "bdtt_demo_v1";
+  var KEY = "bdtt_demo_v2";
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
   function save(db) { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.warn("Không lưu được dữ liệu mẫu", e); } }
   function fnv(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
@@ -63,10 +63,18 @@ var Demo = (function () {
 
   function seed() {
     var d = { settings: [], students: [], lessons: [], asgs: [], subs: [], log: [], secret: { pw: fnv("pw|" + "demo123") }, files: {} };
-    d.settings.push({ id: "main", className: "3A", teacherName: "Cô giáo lớp 3A", school: "Trường Tiểu học (bản dùng thử)", classCode: "DEMO3A", autoReturn: true,
+    d.settings.push({ id: "main", className: "3A10", teacherName: "Kiều Thị Mai Sao", school: "Trường Tiểu học Văn Yên · phố Nguyễn Công Trứ, phường Hà Đông, TP Hà Nội", classCode: "DEMO3A", autoReturn: true,
       subjects: [{ id: "toan", name: "Toán" }, { id: "tv", name: "Tiếng Việt" }] });
-    var names = ["Nguyễn Minh An", "Trần Bảo Anh", "Lê Gia Bảo", "Phạm Ngọc Diệp", "Hoàng Đức Duy", "Vũ Thu Hà", "Đặng Quang Huy", "Bùi Khánh Linh", "Đỗ Hải Nam", "Ngô Phương Thảo", "Dương Tuấn Kiệt", "Lý Mai Chi"];
-    var av = ["🦁", "🐰", "🐯", "🦋", "🐻", "🐱", "🦊", "🐼", "🐬", "🌻", "🚀", "🐨"];
+    var names = (function () {
+      /* Tên học sinh HƯ CẤU, ghép ngẫu nhiên cho bản dùng thử; không phải học sinh thật. */
+      var ho = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Vũ", "Đặng", "Bùi", "Đỗ", "Ngô", "Dương", "Lý", "Phan", "Võ", "Hồ"],
+        dem = ["Minh", "Gia", "Bảo", "Thu", "Ngọc", "Quang", "Khánh", "Hải", "Phương", "Tuấn", "Mai", "Anh", "Đức", "Thảo"],
+        ten = ["An", "Anh", "Bình", "Chi", "Dũng", "Duy", "Hà", "Hân", "Hiếu", "Huy", "Khoa", "Lan", "Linh", "Long", "Nam", "Ngân", "Nhi", "Phúc", "Quân", "Trang", "Vy", "Yến", "Kiệt", "Lâm", "Nguyên", "Trâm", "Tú", "Việt", "Hoa", "Sơn"];
+      var out = [], seen = {}, x = 7;
+      while (out.length < 54) { x = (x * 1103515245 + 12345) % 2147483648; var n = ho[x % ho.length] + " " + dem[(x >> 5) % dem.length] + " " + ten[(x >> 10) % ten.length]; if (!seen[n]) { seen[n] = 1; out.push(n); } }
+      return out;
+    })();
+    var av = ["🦁", "🐰", "🐯", "🦋", "🐻", "🐱", "🦊", "🐼", "🐬", "🌻", "🚀", "🐨", "🐸", "🦄", "🐙", "🐧", "🦉", "🐢", "🌈", "⚽", "🎨", "🐳", "🦖", "🍀", "🐝", "🦒", "🐞", "🌟", "🐶", "🦜", "🐘", "🍓", "🎈", "🐹", "🦀", "🌸", "🐵", "🚒", "🦩", "🐠", "🎸", "🐥", "🍉", "🦈", "🐿️", "🪁", "🐴", "🦔", "🐌", "🌙", "🚂", "🐲", "🎯", "🦭"];
     names.forEach(function (n, i) { d.students.push({ id: "hs" + (i + 1), name: n, avatar: av[i], pin: "1234", order: i }); });
     var toan = [["Ôn tập và bổ sung", ["Ôn tập các số đến 1000", "Ôn tập phép cộng, phép trừ", "Tìm thành phần trong phép cộng, phép trừ"]],
       ["Bảng nhân, bảng chia", ["Bảng nhân 3, bảng chia 3", "Bảng nhân 4, bảng chia 4", "Bảng nhân 6, bảng chia 6", "Bảng nhân 7, bảng chia 7", "Bảng nhân 8, bảng chia 8", "Bảng nhân 9, bảng chia 9"]],
@@ -104,6 +112,7 @@ var Demo = (function () {
         auto: { a3q0: true, a3q1: true, a3q2: true }, photos: {}, ai: { a3q3: { score: 1, comment: "Câu của em đủ ý và có dấu chấm, cô khen em!", note: "Câu đúng mẫu Ai làm gì." }, a3q4: { score: null, comment: "", note: "Em chưa gửi ảnh bài viết." } },
         aiOverall: "Em làm phần luyện từ và câu rất tốt. Em nhớ chụp ảnh đoạn văn gửi cô nhé!", draft10: 6, needCheck: true, status: "cho_duyet", submittedAt: day(0) });
     });
+    if (window.simulateClass) window.simulateClass(d);
     return d;
   }
   async function test() {
